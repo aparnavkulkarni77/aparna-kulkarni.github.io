@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aparna Kulkarni — Finance Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dim: #8a6a28;
+      --bg: #07090f;
+      --bg2: #0d1018;
+      --bg3: #111520;
+      --text: #e8e4db;
+      --text-muted: #8a8578;
+      --border: rgba(201,168,76,0.18);
+      --ff-display: 'Cormorant Garamond', Georgia, serif;
+      --ff-body: 'Outfit', sans-serif;
+      --ff-mono: 'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ff-body);
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom Cursor ── */
+    .cursor {
+      position: fixed; top: 0; left: 0;
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s;
+    }
+    .cursor-ring {
+      position: fixed; top: 0; left: 0;
+      width: 32px; height: 32px;
+      border: 1px solid rgba(201,168,76,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.25s, width 0.3s, height 0.3s, opacity 0.3s;
+    }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%;
+      padding: 1.4rem 4rem;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 100;
+      background: linear-gradient(to bottom, rgba(7,9,15,0.95), transparent);
+      backdrop-filter: blur(2px);
+    }
+    .nav-logo {
+      font-family: var(--ff-display);
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: var(--ff-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 0 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg-line {
+      position: absolute;
+      top: 0; left: 50%;
+      width: 1px; height: 100%;
+      background: var(--border);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-text { position: relative; z-index: 2; padding-right: 4rem; }
+    .hero-tag {
+      font-family: var(--ff-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .hero-tag::before {
+      content: '';
+      display: inline-block;
+      width: 28px; height: 1px;
+      background: var(--gold);
+    }
+    h1 {
+      font-family: var(--ff-display);
+      font-size: clamp(3.5rem, 6vw, 6rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.5rem;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+    .hero-sub {
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      max-width: 420px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 0.75rem;
+      padding: 0.9rem 2rem;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--ff-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.35s;
+    }
+    .hero-cta:hover {
+      background: var(--gold);
+      color: var(--bg);
+    }
+    .hero-cta svg { width: 14px; height: 14px; }
+
+    .hero-canvas-wrap {
+      position: relative; z-index: 2;
+      display: flex; justify-content: center; align-items: center;
+    }
+    #hero-canvas { width: 100%; max-width: 520px; height: 480px; display: block; }
+
+    .hero-stats {
+      position: absolute;
+      bottom: 3rem; left: 4rem;
+      display: flex; gap: 3rem;
+      z-index: 2;
+    }
+    .stat-item {}
+    .stat-num {
+      font-family: var(--ff-display);
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: var(--ff-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    /* ── SECTION BASE ── */
+    section { position: relative; z-index: 1; padding: 7rem 4rem; }
+
+    .section-header {
+      display: flex; align-items: center; gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+    .section-num {
+      font-family: var(--ff-mono);
+      font-size: 0.65rem;
+      color: var(--gold-dim);
+      letter-spacing: 0.15em;
+    }
+    .section-title {
+      font-family: var(--ff-display);
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 300;
+    }
+    .section-line {
+      flex: 1; height: 1px;
+      background: var(--border);
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--bg2); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .about-text p {
+      font-size: 1.05rem;
+      line-height: 1.9;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+    }
+    .about-text p strong {
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .skills-block { margin-top: 2.5rem; }
+    .skills-title {
+      font-family: var(--ff-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .skill-tag {
+      padding: 0.35rem 0.85rem;
+      border: 1px solid var(--border);
+      font-family: var(--ff-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      transition: all 0.3s;
+    }
+    .skill-tag:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .certs-block {}
+    .cert-item {
+      padding: 1.2rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cert-item:first-child { border-top: 1px solid var(--border); }
+    .cert-name {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+    .cert-issuer {
+      font-family: var(--ff-mono);
+      font-size: 0.65rem;
+      color: var(--gold-dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── 3D MODELS SECTION ── */
+    #models { background: var(--bg); }
+    .models-intro {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      line-height: 1.8;
+      margin-bottom: 3.5rem;
+    }
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .model-card {
+      background: var(--bg3);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: border-color 0.4s;
+    }
+    .model-card:hover { border-color: var(--gold); }
+    .model-canvas-wrap {
+      width: 100%; height: 280px;
+      position: relative;
+    }
+    .model-canvas-wrap canvas { width: 100% !important; height: 100% !important; }
+    .model-info { padding: 1.8rem; }
+    .model-tag {
+      font-family: var(--ff-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+    .model-name {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin-bottom: 0.75rem;
+    }
+    .model-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ── EXPERIENCE ── */
+    #experience { background: var(--bg2); }
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 3.5rem;
+      padding-left: 2.5rem;
+      opacity: 0;
+      transform: translateX(-20px);
+      animation: slideIn 0.6s forwards;
+    }
+    .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+    .timeline-item:nth-child(2) { animation-delay: 0.25s; }
+    .timeline-item:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -2.6rem; top: 0.4rem;
+      width: 10px; height: 10px;
+      border: 1px solid var(--gold);
+      background: var(--bg);
+      transform: rotate(45deg);
+    }
+    .timeline-date {
+      font-family: var(--ff-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--gold-dim);
+      margin-bottom: 0.4rem;
+    }
+    .timeline-role {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin-bottom: 0.2rem;
+    }
+    .timeline-org {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    .timeline-points { list-style: none; }
+    .timeline-points li {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.75;
+      padding-left: 1.2rem;
+      position: relative;
+      margin-bottom: 0.4rem;
+    }
+    .timeline-points li::before {
+      content: '—';
+      position: absolute; left: 0;
+      color: var(--gold-dim);
+    }
+
+    /* ── EDUCATION ── */
+    #education { background: var(--bg); }
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+    }
+    .edu-card {
+      background: var(--bg3);
+      padding: 2.5rem;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .edu-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 3px; height: 0;
+      background: var(--gold);
+      transition: height 0.4s;
+    }
+    .edu-card:hover::before { height: 100%; }
+    .edu-card:hover { border-color: var(--gold); }
+    .edu-degree {
+      font-family: var(--ff-display);
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+    .edu-school {
+      font-size: 0.88rem;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+    }
+    .edu-year {
+      font-family: var(--ff-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+    }
+
+    /* ── CONTACT ── */
+    #contact {
+      background: var(--bg2);
+      text-align: center;
+      padding: 7rem 4rem;
+    }
+    .contact-big {
+      font-family: var(--ff-display);
+      font-size: clamp(3rem, 7vw, 7rem);
+      font-weight: 300;
+      line-height: 1.05;
+      margin-bottom: 2rem;
+      letter-spacing: -0.02em;
+    }
+    .contact-big em { font-style: italic; color: var(--gold); }
+    .contact-links { display: flex; justify-content: center; gap: 2rem; margin-top: 3rem; }
+    .contact-link {
+      padding: 0.85rem 2.5rem;
+      border: 1px solid var(--border);
+      font-family: var(--ff-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all 0.35s;
+    }
+    .contact-link:hover { border-color: var(--gold); color: var(--gold); }
+    .contact-link.primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--bg);
+    }
+    .contact-link.primary:hover {
+      background: transparent;
+      color: var(--gold);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 1.5rem 4rem;
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid var(--border);
+    }
+    footer span {
+      font-family: var(--ff-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+    }
+
+    /* ── Scroll reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      #hero { grid-template-columns: 1fr; padding: 6rem 1.5rem 3rem; }
+      .hero-canvas-wrap { display: none; }
+      .hero-stats { left: 1.5rem; }
+      section { padding: 5rem 1.5rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .models-grid { grid-template-columns: 1fr; }
+      .edu-grid { grid-template-columns: 1fr; }
+      footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">AK</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#models">Finance</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-bg-line"></div>
+
+    <div class="hero-text">
+      <div class="hero-tag">Finance & Management</div>
+      <h1>Aparna<br /><em>Kulkarni</em></h1>
+      <p class="hero-sub">
+        MBA candidate in Finance &amp; General Management at NMIMS Bengaluru.
+        Engineer-turned-strategist with a passion for financial analysis,
+        capital markets, and data-driven decision-making.
+      </p>
+      <a href="#contact" class="hero-cta">
+        Get in Touch
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="hero-canvas-wrap">
+      <canvas id="hero-canvas"></canvas>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">3+</div>
+        <div class="stat-label">Certifications</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">2+</div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">MBA</div>
+        <div class="stat-label">Finance — NMIMS</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-header reveal">
+      <span class="section-num">01</span>
+      <h2 class="section-title">About Me</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I am an <strong>Electrical and Electronics Engineer</strong> with experience in software engineering, currently pursuing an MBA at <strong>NMIMS Bengaluru</strong> with a specialization in Finance and General Management.</p>
+        <p>My academic and professional journey has equipped me with <strong>strong analytical, problem-solving, and data interpretation skills</strong>. Through my engineering background and professional experience, I developed a structured approach to solving complex problems and working with data-driven systems.</p>
+        <p>I am particularly interested in roles that involve <strong>financial analysis, data-driven insights, and strategic decision-making</strong>, and I aspire to build my career as a Financial Analyst in sectors such as financial services, fintech, consulting, or corporate finance.</p>
+
+        <div class="skills-block">
+          <div class="skills-title">Core Skills</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Advanced Excel</span>
+            <span class="skill-tag">Financial Analysis</span>
+            <span class="skill-tag">Product Strategy</span>
+            <span class="skill-tag">Capital Markets</span>
+            <span class="skill-tag">Online Research</span>
+            <span class="skill-tag">Scrum / Agile</span>
+            <span class="skill-tag">Data Interpretation</span>
+            <span class="skill-tag">Management Accounting</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="certs-block reveal">
+        <div class="skills-title" style="margin-bottom:1rem;">Certifications</div>
+        <div class="cert-item">
+          <div class="cert-name">Introduction to Corporate Finance</div>
+          <div class="cert-issuer">Finance Specialization Track</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-name">Finance &amp; Quantitative Modeling for Analysts</div>
+          <div class="cert-issuer">Specialization Series</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-name">Microsoft Excel — Beginner to Advanced</div>
+          <div class="cert-issuer">Microsoft Excel Certification</div>
+        </div>
+
+        <div class="skills-title" style="margin-top:2.5rem; margin-bottom:1rem;">Honours &amp; Awards</div>
+        <div class="cert-item">
+          <div class="cert-name">🏅 6th Rank — State SSLC Board Exam</div>
+          <div class="cert-issuer">State Level Achievement</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-name">🥉 3rd Prize — Anvesh 2023</div>
+          <div class="cert-issuer">Research / Technical Competition</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D MODELS -->
+  <section id="models">
+    <div class="section-header reveal">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Finance Concepts</h2>
+      <div class="section-line"></div>
+    </div>
+    <p class="models-intro reveal">
+      Three core pillars of modern finance — visualized as interactive 3D models.
+      Drag to rotate each object.
+    </p>
+
+    <div class="models-grid">
+
+      <!-- Model 1: Gold Coin / Capital Markets -->
+      <div class="model-card reveal">
+        <div class="model-canvas-wrap" id="coin-wrap">
+          <canvas id="coin-canvas"></canvas>
+        </div>
+        <div class="model-info">
+          <div class="model-tag">Model 01</div>
+          <div class="model-name">Capital Markets</div>
+          <p class="model-desc">The flow of capital between investors and entities through equity, bonds, and derivatives — the lifeblood of modern financial ecosystems.</p>
+        </div>
+      </div>
+
+      <!-- Model 2: Candlestick / Stock Analysis -->
+      <div class="model-card reveal">
+        <div class="model-canvas-wrap" id="candle-wrap">
+          <canvas id="candle-canvas"></canvas>
+        </div>
+        <div class="model-info">
+          <div class="model-tag">Model 02</div>
+          <div class="model-name">Stock Analysis</div>
+          <p class="model-desc">Candlestick formations reveal market psychology — open, high, low, close prices encapsulating the tension between bulls and bears.</p>
+        </div>
+      </div>
+
+      <!-- Model 3: Portfolio Pyramid -->
+      <div class="model-card reveal">
+        <div class="model-canvas-wrap" id="pyramid-wrap">
+          <canvas id="pyramid-canvas"></canvas>
+        </div>
+        <div class="model-info">
+          <div class="model-tag">Model 03</div>
+          <div class="model-name">Portfolio Theory</div>
+          <p class="model-desc">Markowitz's Modern Portfolio Theory balances risk and return — diversification across asset classes building an efficient frontier.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="section-header reveal">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Experience</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="timeline">
+
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Jan 2026 – Feb 2026</div>
+        <div class="timeline-role">NGO Volunteer — WeCare</div>
+        <div class="timeline-org">Abalashrama, Bengaluru</div>
+        <ul class="timeline-points">
+          <li>Worked with the Suraksha Program supporting residential, food, and education needs for women aged 18–25.</li>
+          <li>Conducted market research for the Saphalya initiative enabling women to sell tailoring products through retail outlets.</li>
+          <li>Coordinated outreach for the Kishori Jagruti awareness program — engaging schools and scheduling sessions.</li>
+          <li>Visited multiple NGOs to identify and enroll eligible women for Old Age Nursing Training.</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Aug 2023 – Sep 2024</div>
+        <div class="timeline-role">Management Intern (Scrum Master)</div>
+        <div class="timeline-org">Zummit Infolabs</div>
+        <ul class="timeline-points">
+          <li>Facilitated Sprint Planning, Daily Scrums, Sprint Reviews and Retrospectives for the QA/testing team.</li>
+          <li>Led requirements gathering for a website development project — bridging stakeholders and developers.</li>
+          <li>Developed and maintained Trello boards providing real-time project insights.</li>
+          <li>Conducted hiring processes twice for the QA team, contributing to team growth.</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Jul 2022 – Aug 2023</div>
+        <div class="timeline-role">Student Secretary</div>
+        <div class="timeline-org">EEEA — BMSCE, Bengaluru</div>
+        <ul class="timeline-points">
+          <li>Co-founded the Electrical and Electronics Engineering Association to bridge academia and industry.</li>
+          <li>Led student committee formation, managed finances, and organized field trips and mentorship events.</li>
+          <li>Published a technology magazine showcasing emerging technologies and student creativity.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="section-header reveal">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Education</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="edu-grid">
+      <div class="edu-card reveal">
+        <div class="edu-degree">Master of Business Administration</div>
+        <div class="edu-school">SVKM's NMIMS Bengaluru</div>
+        <div class="edu-year">Finance &amp; General Management · Jun 2025 – Jun 2027</div>
+      </div>
+      <div class="edu-card reveal">
+        <div class="edu-degree">Bachelor of Engineering</div>
+        <div class="edu-school">B. M. S. College of Engineering</div>
+        <div class="edu-year">Electrical and Electronics Engineering · Aug 2019 – Aug 2023</div>
+      </div>
+      <div class="edu-card reveal">
+        <div class="edu-degree">Pre-University (PCMB)</div>
+        <div class="edu-school">JSS SM SC PU College, Dharwad</div>
+        <div class="edu-year">Jun 2017 – Apr 2019</div>
+      </div>
+      <div class="edu-card reveal">
+        <div class="edu-degree">High School</div>
+        <div class="edu-school">St. Joseph's School, Dharwad</div>
+        <div class="edu-year">Until Apr 2017 · State Rank 6</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-big reveal">
+      Let's <em>connect</em><br />& collaborate
+    </div>
+    <p class="reveal" style="color:var(--text-muted); font-size:1rem; line-height:1.8; max-width:480px; margin:0 auto;">
+      Open to opportunities in financial analysis, fintech, consulting, and corporate finance.
+    </p>
+    <div class="contact-links reveal">
+      <a href="mailto:aparna.v.kulkarni77@gmail.com" class="contact-link primary">Email Me</a>
+      <a href="https://www.linkedin.com/in/aparna-kulkarni-25838231a" target="_blank" class="contact-link">LinkedIn</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2025 Aparna Kulkarni</span>
+    <span>MBA · Finance · NMIMS Bengaluru</span>
+  </footer>
+
+<script>
+/* ───────────────────────── CURSOR ───────────────────────── */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+function animCursor(){
+  cursor.style.transform=`translate(${mx-4}px,${my-4}px)`;
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  ring.style.transform=`translate(${rx-16}px,${ry-16}px)`;
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a,button,.model-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='50px';ring.style.height='50px';ring.style.opacity='0.6';});
+  el.addEventListener('mouseleave',()=>{ring.style.width='32px';ring.style.height='32px';ring.style.opacity='1';});
+});
+
+/* ───────────────────────── SCROLL REVEAL ───────────────────────── */
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ───────────────────────── THREE.JS HELPERS ───────────────────────── */
+const GOLD  = 0xc9a84c;
+const GOLDD = 0x8a5a10;
+const WHITE = 0xe8e4db;
+const BG    = 0x0d1018;
+
+function makeScene(canvasId){
+  const canvas  = document.getElementById(canvasId);
+  const wrap    = canvas.parentElement;
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, W/H, 0.1, 100);
+  camera.position.set(0,0,5);
+  const amb = new THREE.AmbientLight(0xffffff, 0.4);
+  scene.add(amb);
+  const dir = new THREE.DirectionalLight(0xffeebb, 1.4);
+  dir.position.set(3,4,5);
+  scene.add(dir);
+  const dir2 = new THREE.DirectionalLight(0x4466ff, 0.3);
+  dir2.position.set(-4,-2,-3);
+  scene.add(dir2);
+  // drag
+  let isDrag=false, prevX=0, prevY=0, velX=0, velY=0;
+  canvas.addEventListener('mousedown', e=>{isDrag=true; prevX=e.clientX; prevY=e.clientY; velX=0; velY=0;});
+  window.addEventListener('mouseup',  ()=>{isDrag=false;});
+  canvas.addEventListener('mousemove', e=>{
+    if(!isDrag) return;
+    velX=e.clientX-prevX; velY=e.clientY-prevY;
+    prevX=e.clientX; prevY=e.clientY;
+  });
+  canvas.addEventListener('touchstart', e=>{isDrag=true; prevX=e.touches[0].clientX; prevY=e.touches[0].clientY;});
+  canvas.addEventListener('touchend',   ()=>{isDrag=false;});
+  canvas.addEventListener('touchmove',  e=>{
+    if(!isDrag) return;
+    velX=e.touches[0].clientX-prevX; velY=e.touches[0].clientY-prevY;
+    prevX=e.touches[0].clientX; prevY=e.touches[0].clientY;
+  });
+  return {scene, camera, renderer, getVel:()=>({isDrag,velX,velY}), stopVel:()=>{velX*=0.9; velY*=0.9;}};
+}
+
+/* ═══════════════════════════════════════
+   MODEL 1 — CAPITAL MARKETS: Gold Coin
+═══════════════════════════════════════ */
+(function(){
+  const {scene,camera,renderer,getVel,stopVel} = makeScene('coin-canvas');
+
+  // Thick coin
+  const coinGeo = new THREE.CylinderGeometry(1.5, 1.5, 0.22, 64);
+  const coinMat = new THREE.MeshStandardMaterial({
+    color: GOLD, metalness: 0.92, roughness: 0.12
+  });
+  const coin = new THREE.Mesh(coinGeo, coinMat);
+  scene.add(coin);
+
+  // Rim groove
+  const rimGeo = new THREE.TorusGeometry(1.5, 0.035, 8, 64);
+  const rimMat = new THREE.MeshStandardMaterial({color:0x7a5010, metalness:1, roughness:0.05});
+  const rim1 = new THREE.Mesh(rimGeo, rimMat);
+  rim1.position.y =  0.085; scene.add(rim1);
+  const rim2 = new THREE.Mesh(rimGeo, rimMat);
+  rim2.position.y = -0.085; scene.add(rim2);
+
+  // ₹ symbol on face (simple geometry ring)
+  const symGeo = new THREE.TorusGeometry(0.6, 0.05, 8, 32);
+  const symMat = new THREE.MeshStandardMaterial({color:GOLDD, metalness:1, roughness:0.1});
+  const sym = new THREE.Mesh(symGeo, symMat);
+  sym.rotation.x = Math.PI/2;
+  sym.position.y = 0.12;
+  scene.add(sym);
+
+  // Star dots ring around symbol
+  for(let i=0;i<8;i++){
+    const dotGeo = new THREE.SphereGeometry(0.06,8,8);
+    const dot = new THREE.Mesh(dotGeo, symMat);
+    const a = (i/8)*Math.PI*2;
+    dot.position.set(Math.cos(a)*1.1, 0.12, Math.sin(a)*1.1);
+    scene.add(dot);
+  }
+
+  // Floating particles
+  const partGeo = new THREE.BufferGeometry();
+  const pts = [];
+  for(let i=0;i<120;i++){
+    const r=2.2+Math.random()*1.5, a=Math.random()*Math.PI*2, h=(Math.random()-0.5)*3;
+    pts.push(Math.cos(a)*r, h, Math.sin(a)*r);
+  }
+  partGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts,3));
+  const partMat = new THREE.PointsMaterial({color:GOLD, size:0.035, transparent:true, opacity:0.55});
+  scene.add(new THREE.Points(partGeo, partMat));
+
+  coin.rotation.x = 0.4;
+  let autoY=0;
+  function tick(){
+    requestAnimationFrame(tick);
+    const {isDrag,velX,velY} = getVel();
+    if(isDrag){
+      coin.rotation.y += velX*0.012;
+      coin.rotation.x += velY*0.012;
+      rim1.rotation.copy(coin.rotation); rim2.rotation.copy(coin.rotation);
+      sym.rotation.x = coin.rotation.x + Math.PI/2;
+    } else {
+      autoY += 0.008; coin.rotation.y = autoY;
+      rim1.rotation.y = autoY; rim2.rotation.y = autoY;
+    }
+    stopVel();
+    renderer.render(scene, camera);
+  }
+  tick();
+})();
+
+/* ═══════════════════════════════════════
+   MODEL 2 — STOCK ANALYSIS: Candlesticks
+═══════════════════════════════════════ */
+(function(){
+  const {scene,camera,renderer,getVel,stopVel} = makeScene('candle-canvas');
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const colors = [0x26a065, 0xe63b2e, 0x26a065, 0x26a065, 0xe63b2e, 0x26a065, 0x26a065];
+  const heights= [0.6, 0.4, 0.9, 0.55, 0.35, 0.75, 1.0];
+  const wicks  = [0.3, 0.2, 0.4, 0.3, 0.15, 0.35, 0.45];
+  const offsets= [-1.5,-1.0,-0.5,0,0.5,1.0,1.5];
+
+  colors.forEach((c,i)=>{
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, heights[i], 0.28),
+      new THREE.MeshStandardMaterial({color:c, metalness:0.3, roughness:0.5})
+    );
+    body.position.set(offsets[i], heights[i]/2 - 1.2, 0);
+    group.add(body);
+
+    // wick
+    const wick = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025,0.025, wicks[i]*2,8),
+      new THREE.MeshStandardMaterial({color:c, metalness:0.2, roughness:0.6})
+    );
+    wick.position.set(offsets[i], heights[i] - 1.2, 0);
+    group.add(wick);
+  });
+
+  // Floor grid
+  const gridGeo = new THREE.BufferGeometry();
+  const gridPts = [];
+  for(let x=-2;x<=2;x+=0.5){
+    gridPts.push(x,-1.25,-2, x,-1.25,2);
+  }
+  for(let z=-2;z<=2;z+=0.5){
+    gridPts.push(-2,-1.25,z, 2,-1.25,z);
+  }
+  gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPts,3));
+  const gridMat = new THREE.LineBasicMaterial({color:GOLD, transparent:true, opacity:0.12});
+  scene.add(new THREE.LineSegments(gridGeo, gridMat));
+
+  group.rotation.y = -0.3;
+  let autoY=0;
+  function tick(){
+    requestAnimationFrame(tick);
+    const {isDrag,velX,velY} = getVel();
+    if(isDrag){
+      group.rotation.y += velX*0.012;
+      group.rotation.x += velY*0.012;
+    } else {
+      autoY += 0.006; group.rotation.y = -0.3 + autoY;
+    }
+    stopVel();
+    renderer.render(scene, camera);
+  }
+  tick();
+})();
+
+/* ═══════════════════════════════════════
+   MODEL 3 — PORTFOLIO THEORY: Pyramid
+═══════════════════════════════════════ */
+(function(){
+  const {scene,camera,renderer,getVel,stopVel} = makeScene('pyramid-canvas');
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // Main pyramid
+  const pyrGeo = new THREE.ConeGeometry(1.5, 2.8, 4);
+  const pyrMat = new THREE.MeshStandardMaterial({
+    color: GOLD, metalness: 0.85, roughness: 0.15,
+    wireframe: false
+  });
+  const pyr = new THREE.Mesh(pyrGeo, pyrMat);
+  group.add(pyr);
+
+  // Wireframe overlay
+  const wireMat = new THREE.MeshBasicMaterial({color: 0xffffff, wireframe:true, transparent:true, opacity:0.06});
+  group.add(new THREE.Mesh(pyrGeo, wireMat));
+
+  // Rings at different heights = portfolio layers
+  const ringColors = [0x26a065, GOLD, 0xe63b2e];
+  const ringY      = [-0.85, 0.0, 0.85];
+  const ringR      = [1.05, 0.65, 0.28];
+
+  ringColors.forEach((c,i)=>{
+    const rGeo = new THREE.TorusGeometry(ringR[i], 0.04, 8, 48);
+    const rMat = new THREE.MeshStandardMaterial({color:c, metalness:0.9, roughness:0.1, emissive:c, emissiveIntensity:0.3});
+    const r = new THREE.Mesh(rGeo, rMat);
+    r.rotation.x = Math.PI/2;
+    r.position.y = ringY[i];
+    group.add(r);
+  });
+
+  // Orbiting dot
+  const dotGeo = new THREE.SphereGeometry(0.09,16,16);
+  const dotMat = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffffff, emissiveIntensity:0.8});
+  const dot = new THREE.Mesh(dotGeo, dotMat);
+  group.add(dot);
+
+  // Base platform
+  const baseGeo = new THREE.CylinderGeometry(1.7,1.7,0.07,4);
+  const baseMat = new THREE.MeshStandardMaterial({color:GOLDD, metalness:0.95, roughness:0.1});
+  const base = new THREE.Mesh(baseGeo, baseMat);
+  base.position.y = -1.45;
+  group.add(base);
+
+  group.rotation.y = 0.5;
+  let autoY=0, dotAngle=0;
+  function tick(){
+    requestAnimationFrame(tick);
+    const {isDrag,velX,velY} = getVel();
+    if(isDrag){
+      group.rotation.y += velX*0.012;
+      group.rotation.x += velY*0.012;
+    } else {
+      autoY += 0.007; group.rotation.y = 0.5 + autoY;
+    }
+    dotAngle += 0.03;
+    dot.position.set(Math.cos(dotAngle)*0.65, 0, Math.sin(dotAngle)*0.65);
+    stopVel();
+    renderer.render(scene, camera);
+  }
+  tick();
+})();
+
+/* ───────────────────────── HERO 3D: Floating Torus Knot ───────────────────────── */
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setClearColor(0,0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, W/H, 0.1, 100);
+  camera.position.set(0,0,7);
+
+  const amb = new THREE.AmbientLight(0xffffff,0.3);
+  scene.add(amb);
+  const dir = new THREE.DirectionalLight(0xffeebb,1.6);
+  dir.position.set(4,5,6); scene.add(dir);
+  const dir2 = new THREE.DirectionalLight(0x3355bb,0.5);
+  dir2.position.set(-4,-3,-4); scene.add(dir2);
+
+  const knotGeo = new THREE.TorusKnotGeometry(1.8, 0.42, 200, 24, 2, 3);
+  const knotMat = new THREE.MeshStandardMaterial({
+    color: GOLD, metalness: 0.95, roughness: 0.08
+  });
+  const knot = new THREE.Mesh(knotGeo, knotMat);
+  scene.add(knot);
+
+  // Orbit ring
+  const orbitGeo = new THREE.TorusGeometry(2.5, 0.03, 8, 120);
+  const orbitMat = new THREE.MeshBasicMaterial({color:GOLD, transparent:true, opacity:0.2});
+  const orbit = new THREE.Mesh(orbitGeo, orbitMat);
+  orbit.rotation.x = Math.PI/3;
+  scene.add(orbit);
+
+  // Dot on orbit
+  const orbDotGeo = new THREE.SphereGeometry(0.1,16,16);
+  const orbDotMat = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffffff, emissiveIntensity:1});
+  const orbDot = new THREE.Mesh(orbDotGeo, orbDotMat);
+  scene.add(orbDot);
+
+  let t=0;
+  function tick(){
+    requestAnimationFrame(tick);
+    t+=0.008;
+    knot.rotation.x = t*0.4;
+    knot.rotation.y = t*0.6;
+    // Orbit dot
+    orbDot.position.set(
+      Math.cos(t)*2.5,
+      Math.sin(t)*2.5*Math.sin(Math.PI/3),
+      Math.sin(t)*2.5*Math.cos(Math.PI/3)
+    );
+    renderer.render(scene,camera);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
